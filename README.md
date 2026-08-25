@@ -1,4 +1,4 @@
-# Digital-forensics-evidence
+# Digital-forensics-evidence-tracker
 
 A working MVP for tracking digital forensics evidence, cryptographic hashes,
 investigators, timestamps, and a **tamper-evident chain of custody**.
