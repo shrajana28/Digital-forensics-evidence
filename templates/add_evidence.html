@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}New Evidence - Evidence Tracker{% endblock %}
+{% block content %}
+<h1>Log New Evidence</h1>
+<form method="POST" enctype="multipart/form-data" class="form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="form-row">
+    <div>
+      <label>Case Number *</label>
+      <input type="text" name="case_number" value="{{ form.case_number or '' }}" required>
+    </div>
+    <div>
+      <label>Item Code * (unique)</label>
+      <input type="text" name="item_code" value="{{ form.item_code or '' }}" placeholder="e.g. EVD-2026-0001" required>
+    </div>
+  </div>
+
+  <label>Description *</label>
+  <textarea name="description" rows="3" required>{{ form.description or '' }}</textarea>
+
+  <div class="form-row">
+    <div>
+      <label>Evidence Type *</label>
+      <select name="evidence_type" required>
+        <option value="">-- select --</option>
+        <option>Digital Media / Drive</option>
+        <option>Mobile Device</option>
+        <option>Disk Image</option>
+        <option>Memory Dump</option>
+        <option>Log File</option>
+        <option>Network Capture</option>
+        <option>Document</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div>
+      <label>Storage Location *</label>
+      <input type="text" name="storage_location" value="{{ form.storage_location or '' }}" placeholder="e.g. Evidence Locker B, Shelf 3">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div>
+      <label>Collected By *</label>
+      <input type="text" name="collected_by" value="{{ form.collected_by or '' }}">
+    </div>
+    <div>
+      <label>Collected At *</label>
+      <input type="datetime-local" name="collected_at" value="{{ form.collected_at or '' }}">
+    </div>
+  </div>
+
+  <hr>
+  <label>Evidence File (optional — will be SHA-256 hashed automatically on upload)</label>
+  <input type="file" name="evidence_file">
+
+  <label>Or manually record a hash (if the physical/digital item is stored externally)</label>
+  <input type="text" name="manual_hash" placeholder="SHA-256 hex digest">
+
+  <button type="submit" class="btn btn-primary">Log Evidence &amp; Open Custody Chain</button>
+</form>
+{% endblock %}
