@@ -1,24 +1,3 @@
-"""
-app.py
-------
-Digital Forensics Evidence Tracker - Flask application.
-
-Security features implemented (see README.md for full write-up):
-  1. Password hashing with werkzeug (PBKDF2-SHA256, salted).
-  2. Session-based auth with server-side session secret; login required
-     on every sensitive route via @login_required.
-  3. Role-based access control (admin / investigator / viewer) via @roles_required.
-  4. CSRF protection on all state-changing POST forms (token in session).
-  5. Parameterized SQL everywhere (see models.py) — no string-built queries.
-  6. SHA-256 file hashing on upload + integrity re-check on download.
-  7. Hash-chained, append-only chain-of-custody log (tamper-evident).
-  8. System-wide audit log of security-relevant actions (login, evidence
-     add, custody entries, failed logins).
-  9. Secure filename handling for uploads (werkzeug.secure_filename) and
-     files stored outside any web-servable static path, served only via
-     an authenticated route.
-  10. Generic error messages on login (no username enumeration).
-"""
 
 import os
 import secrets
@@ -46,10 +25,6 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 ROLES = ("admin", "investigator", "viewer")
 
-
-# ---------------------------------------------------------------------------
-# Auth helpers
-# ---------------------------------------------------------------------------
 
 def login_required(view):
     @wraps(view)
@@ -96,14 +71,12 @@ app.jinja_env.globals["csrf_token"] = gen_csrf_token
 app.jinja_env.globals["current_user"] = current_user
 
 
-# ---------------------------------------------------------------------------
-# Bootstrap
-# ---------------------------------------------------------------------------
+
 
 @app.before_request
 def ensure_db():
     models.init_db()
-    # First-run convenience: create a default admin if no users exist.
+  
     if not models.list_users():
         pw = secrets.token_urlsafe(9)
         models.create_user("admin", generate_password_hash(pw), "admin", "System Administrator")
@@ -113,9 +86,6 @@ def ensure_db():
                     f"Change this immediately after first login and delete this file.\n")
 
 
-# ---------------------------------------------------------------------------
-# Auth routes
-# ---------------------------------------------------------------------------
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -149,9 +119,7 @@ def logout():
     return redirect(url_for("login"))
 
 
-# ---------------------------------------------------------------------------
-# Dashboard
-# ---------------------------------------------------------------------------
+
 
 @app.route("/")
 @login_required
@@ -161,9 +129,6 @@ def dashboard():
     return render_template("dashboard.html", items=items, search=search or "")
 
 
-# ---------------------------------------------------------------------------
-# Evidence routes
-# ---------------------------------------------------------------------------
 
 @app.route("/evidence/new", methods=["GET", "POST"])
 @roles_required("admin", "investigator")
@@ -319,9 +284,6 @@ def verify_evidence(evidence_id):
     })
 
 
-# ---------------------------------------------------------------------------
-# Admin: user management + audit log
-# ---------------------------------------------------------------------------
 
 @app.route("/admin/users", methods=["GET", "POST"])
 @roles_required("admin")
