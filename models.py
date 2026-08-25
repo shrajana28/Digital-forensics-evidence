@@ -1,20 +1,3 @@
-"""
-models.py
----------
-Database access layer for the Digital Forensics Evidence Tracker.
-
-Design notes (security-relevant):
-- SQLite accessed only via parameterized queries (no string-formatted SQL)
-  to prevent SQL injection.
-- Passwords are never stored in plaintext; only salted hashes
-  (werkzeug.security, PBKDF2-SHA256) are persisted.
-- The chain-of-custody log is hash-chained (each entry embeds the SHA-256
-  hash of the previous entry, similar to a blockchain ledger) so that any
-  retroactive edit, deletion, or reordering of custody events becomes
-  mathematically detectable. See verify_chain().
-- Evidence files are hashed with SHA-256 on ingest; the stored hash is
-  compared on every retrieval to detect corruption or tampering.
-"""
 
 import sqlite3
 import hashlib
@@ -24,7 +7,7 @@ from contextlib import contextmanager
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "instance", "evidence.db")
 
-GENESIS_HASH = "0" * 64  # anchor for first custody entry of each evidence item
+GENESIS_HASH = "0" * 64 
 
 
 def utcnow_iso():
@@ -104,9 +87,6 @@ def init_db():
         )
 
 
-# ---------------------------------------------------------------------------
-# Users
-# ---------------------------------------------------------------------------
 
 def create_user(username, password_hash, role, full_name):
     with get_conn() as conn:
@@ -139,9 +119,6 @@ def list_users():
         return [dict(r) for r in rows]
 
 
-# ---------------------------------------------------------------------------
-# Evidence
-# ---------------------------------------------------------------------------
 
 def create_evidence(case_number, item_code, description, evidence_type,
                      collected_by, collected_at, storage_location,
@@ -192,9 +169,7 @@ def update_evidence_status(evidence_id, status):
         conn.execute("UPDATE evidence SET status = ? WHERE id = ?", (status, evidence_id))
 
 
-# ---------------------------------------------------------------------------
-# Chain-of-custody log (hash-chained, append-only)
-# ---------------------------------------------------------------------------
+
 
 def _compute_entry_hash(prev_hash, evidence_id, seq, timestamp, investigator,
                          action, from_custodian, to_custodian, notes):
@@ -261,9 +236,7 @@ def verify_chain(evidence_id):
     return True, None, "Chain intact" if chain else "No custody entries yet"
 
 
-# ---------------------------------------------------------------------------
-# Audit log (system-wide action log, separate from evidence custody chain)
-# ---------------------------------------------------------------------------
+
 
 def log_audit(user_id, username, action, details=None, ip_address=None):
     with get_conn() as conn:
