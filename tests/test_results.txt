@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.2.0, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/evidence_tracker
+collecting ... collected 14 items
+
+tests/test_app.py::test_login_page_loads PASSED                          [  7%]
+tests/test_app.py::test_invalid_login_shows_generic_error PASSED         [ 14%]
+tests/test_app.py::test_password_is_hashed_not_plaintext PASSED          [ 21%]
+tests/test_app.py::test_dashboard_requires_login PASSED                  [ 28%]
+tests/test_app.py::test_full_login_flow_and_dashboard_access PASSED      [ 35%]
+tests/test_app.py::test_viewer_cannot_create_evidence PASSED             [ 42%]
+tests/test_app.py::test_investigator_can_create_evidence PASSED          [ 50%]
+tests/test_app.py::test_post_without_csrf_token_rejected PASSED          [ 57%]
+tests/test_app.py::test_file_upload_computes_correct_sha256 PASSED       [ 64%]
+tests/test_app.py::test_custody_chain_valid_after_normal_entries PASSED  [ 71%]
+tests/test_app.py::test_custody_chain_detects_tampering PASSED           [ 78%]
+tests/test_app.py::test_custody_chain_detects_deleted_entry PASSED       [ 85%]
+tests/test_app.py::test_file_integrity_check_on_download_detects_corruption PASSED [ 92%]
+tests/test_app.py::test_duplicate_item_code_rejected PASSED              [100%]
+
+============================== 14 passed in 3.92s ==============================
