@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ item.item_code }} - Evidence Tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ item.item_code }} <span class="status status-{{ item.status | replace(' ','') }}">{{ item.status }}</span></h1>
+</div>
+
+<div class="detail-grid">
+  <div class="detail-card">
+    <h3>Evidence Details</h3>
+    <table class="kv-table">
+      <tr><th>Case Number</th><td>{{ item.case_number }}</td></tr>
+      <tr><th>Description</th><td>{{ item.description }}</td></tr>
+      <tr><th>Type</th><td>{{ item.evidence_type }}</td></tr>
+      <tr><th>Collected By</th><td>{{ item.collected_by }}</td></tr>
+      <tr><th>Collected At</th><td>{{ item.collected_at }}</td></tr>
+      <tr><th>Storage Location</th><td>{{ item.storage_location }}</td></tr>
+      <tr><th>SHA-256 Hash</th><td><code class="hash-full">{{ item.sha256_hash or 'Not recorded' }}</code></td></tr>
+      <tr><th>File</th>
+        <td>
+          {% if item.filename %}
+            <a href="{{ url_for('download_evidence', evidence_id=item.id) }}">Download &amp; verify integrity</a>
+          {% else %}
+            No file attached
+          {% endif %}
+        </td>
+      </tr>
+      <tr><th>Record Created</th><td>{{ item.created_at }}</td></tr>
+    </table>
+  </div>
+
+  <div class="detail-card">
+    <h3>Chain-of-Custody Integrity</h3>
+    {% if chain_valid %}
+      <div class="integrity-ok">✅ Custody chain verified — no tampering detected.</div>
+    {% else %}
+      <div class="integrity-bad">⚠️ INTEGRITY FAILURE: {{ chain_message }} (entry seq {{ bad_seq }})</div>
+    {% endif %}
+    <p class="muted">Each custody entry embeds a SHA-256 hash of the previous entry.
+       Altering, deleting, or reordering any past entry breaks this chain and is
+       detected automatically. <a href="{{ url_for('verify_evidence', evidence_id=item.id) }}" target="_blank">Re-verify (JSON)</a></p>
+  </div>
+</div>
+
+<h3>Chain of Custody Log</h3>
+<table class="data-table">
+  <thead>
+    <tr><th>#</th><th>Timestamp (UTC)</th><th>Action</th><th>Investigator</th><th>From</th><th>To</th><th>Notes</th><th>Entry Hash</th></tr>
+  </thead>
+  <tbody>
+    {% for e in chain %}
+    <tr>
+      <td>{{ e.seq }}</td>
+      <td>{{ e.timestamp }}</td>
+      <td><span class="action-tag">{{ e.action }}</span></td>
+      <td>{{ e.investigator }}</td>
+      <td>{{ e.from_custodian or '—' }}</td>
+      <td>{{ e.to_custodian or '—' }}</td>
+      <td>{{ e.notes or '' }}</td>
+      <td><code class="hash-short" title="{{ e.entry_hash }}">{{ e.entry_hash[:12] }}…</code></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if current_user().role in ['admin','investigator'] %}
+<h3>Add Custody Entry</h3>
+<form method="POST" action="{{ url_for('add_custody', evidence_id=item.id) }}" class="form-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-row">
+    <div>
+      <label>Action *</label>
+      <select name="action" required>
+        <option value="TRANSFERRED">Transferred custody</option>
+        <option value="ANALYZED">Analysis performed</option>
+        <option value="STORED">Returned to storage</option>
+        <option value="RELEASED">Released (e.g. to court / owner)</option>
+        <option value="DESTROYED">Destroyed / disposed</option>
+        <option value="NOTE">Note / observation</option>
+      </select>
+    </div>
+    <div>
+      <label>Investigator / Handler *</label>
+      <input type="text" name="investigator" required>
+    </div>
+  </div>
+  <div class="form-row">
+    <div>
+      <label>From Custodian</label>
+      <input type="text" name="from_custodian">
+    </div>
+    <div>
+      <label>To Custodian</label>
+      <input type="text" name="to_custodian">
+    </div>
+  </div>
+  <label>Notes</label>
+  <textarea name="notes" rows="2"></textarea>
+  <button type="submit" class="btn btn-primary">Add Custody Entry</button>
+</form>
+{% endif %}
+{% endblock %}

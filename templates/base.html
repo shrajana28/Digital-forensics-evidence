@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Evidence Tracker{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set u = current_user() %}
+{% if u %}
+<nav class="nav">
+  <div class="nav-brand">🔒 Digital Forensics Evidence Tracker</div>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    {% if u.role in ['admin','investigator'] %}
+      <a href="{{ url_for('new_evidence') }}">+ New Evidence</a>
+    {% endif %}
+    {% if u.role == 'admin' %}
+      <a href="{{ url_for('admin_users') }}">Users</a>
+      <a href="{{ url_for('admin_audit') }}">Audit Log</a>
+    {% endif %}
+  </div>
+  <div class="nav-user">
+    {{ u.username }} <span class="badge badge-{{ u.role }}">{{ u.role }}</span>
+    <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-wrap">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
